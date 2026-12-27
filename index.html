@@ -244,8 +244,8 @@ body.infs #top{display:none}#cin.fs{position:fixed;inset:0;z-index:20;background
 #need{max-width:760px;margin:20px auto}
 </style>
 <section id="watch" hidden>
- <div id="amb" aria-hidden="true"><canvas class="glow" id="gpage" width="48" height="30"></canvas></div>
- <div class="stage"><div id="cin"><canvas class="glow" id="gfs" width="48" height="30" aria-hidden="true"></canvas><div class="pl" id="wp"></div><div id="need" class="panel" hidden></div>
+ <div id="amb" aria-hidden="true"><canvas class="glow" id="gpage" width="160" height="100"></canvas></div>
+ <div class="stage"><div id="cin"><canvas class="glow" id="gfs" width="160" height="100" aria-hidden="true"></canvas><div class="pl" id="wp"></div><div id="need" class="panel" hidden></div>
   <div id="next" hidden role="status"><span class="pic" id="nxp"></span><div><p class="mut" id="nxk"></p><h2 id="nx"></h2></div><div class="row act"><svg id="ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24"/><circle class="v" cx="28" cy="28" r="24"/></svg><button class="go lab" id="gonext"><svg><use href="#i-play"/></svg>Play now</button><button class="txt" id="stay">Stay here</button></div></div>
   <div class="ctl"><div class="scrub"><span id="ct" class="num">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in this episode"><span id="cd" class="num">0:00</span></div>
    <div class="main"><button class="ic" id="prev" aria-label="Previous episode" title="Previous episode"><svg><use href="#i-prev"/></svg></button><button class="ic t10" id="b10" aria-label="Back 10 seconds" title="Back 10 seconds">-10</button><button class="ic" id="pp" aria-label="Play or pause" title="Play or pause (space)"><svg><use id="ppi" href="#i-play"/></svg></button><button class="ic t10" id="f10" aria-label="Forward 10 seconds" title="Forward 10 seconds">+10</button><button class="ic" id="nxt" aria-label="Next episode" title="Next episode (N)"><svg><use href="#i-next"/></svg></button></div>
@@ -596,7 +596,7 @@ function beat(){let t;try{t=pl.time()}catch{return}const on=pl.playing();count(o
   if(t>=ep.e-.3&&t-lastT<3&&lastT<=ep.e&&ep!==lastOf(ep))return finish();
   if(t<ep.s-1||t>ep.e+.5){const e=cur.eps.find(x=>x.v===ep.v&&t>=x.s&&t<x.e);if(e&&e!==ep){ep=e;cur.last=e.id;side();heads()}}
   if(Date.now()-saved>5000&&t>=ep.s){saved=Date.now();const p=cur.prog[ep.id]??={};if(!p.done||t<ep.e-15)p.p=t;cur.at=saved;store();bars()}}
- lastT=t;if(!dragging)scrub(t)}
+ lastT=t;if(!dragging)scrub(t);if(on&&!document.hidden)glow()}
 const lastOf=e=>cur.eps.filter(x=>x.v===e.v).reduce((a,b)=>b.e>a.e?b:a);
 function scrub(t){const x=Math.min(Math.max(0,t-ep.s),ep.e-ep.s);$('ct').textContent=fmt(x);$('cd').textContent=len(ep);$('seek').value=x/(ep.e-ep.s)*1000}
 $('seek').oninput=e=>{dragging=true;$('ct').textContent=fmt(e.target.value/1000*(ep.e-ep.s))};
@@ -613,7 +613,7 @@ const PAGES={q:{t:'Quality',show:isYT,now:()=>db.q?db.q+'p':'Auto'+(nowQ()?` (${
  s:{t:'Speed',now:()=>(db.rate||1)===1?'Normal':db.rate+'x',list:()=>SP.map(x=>[x,x===1?'Normal':x+'x']),is:v=>(db.rate||1)===v,set:v=>setRate(v)},
  c:{t:'Captions',show:isYT,now:()=>db.cc?(pl?.tracks?.().find(x=>x[0]===db.ccLang)||[0,'On'])[1]:'Off',list:()=>{const T=pl?.tracks?.()||[];return[['','Off'],...(T.length?T:[['on','On']])]},is:v=>v?!!db.cc&&(v==='on'||v===(db.ccLang||pl?.tracks?.()[0]?.[0])):!db.cc,set:v=>{db.cc=!!v;if(v&&v!=='on')db.ccLang=v;ccUI();pl?.cap?.()}},
  r:{t:'Screen ratio',now:()=>RN[cur.ratio||''],list:()=>Object.entries(RN),is:v=>(cur.ratio||'')===v,set:v=>{cur.ratio=v;shape($('wp'),cur)}}};
-const SW={a:{t:'Autoplay next episode',on:()=>!!db.auto,set:()=>{db.auto=!db.auto;if(!db.auto&&!$('next').hidden){clearInterval(cdt);$('nxk').textContent='Up next';$('ring').style.display='none'}}},f:{t:'Fill the screen',show:()=>!isYT(),on:()=>!!cur.fill,set:()=>{cur.fill=!cur.fill;shape($('wp'),cur)}},g:{t:'Background light',on:()=>!db.noglow,set:()=>{db.noglow=!db.noglow;document.body.classList.toggle('noglow',db.noglow);const u=glowU;glowU=null;paint(u)}}};
+const SW={a:{t:'Autoplay next episode',on:()=>!!db.auto,set:()=>{db.auto=!db.auto;if(!db.auto&&!$('next').hidden){clearInterval(cdt);$('nxk').textContent='Up next';$('ring').style.display='none'}}},f:{t:'Fill the screen',show:()=>!isYT(),on:()=>!!cur.fill,set:()=>{cur.fill=!cur.fill;shape($('wp'),cur)}},g:{t:'Background light',on:()=>!db.noglow,set:()=>{db.noglow=!db.noglow;document.body.classList.toggle('noglow',db.noglow);glow(true)}}};
 const ICR='<svg aria-hidden="true"><use href="#i-r"/></svg>',ICL='<svg aria-hidden="true"><use href="#i-l"/></svg>';
 function draw2(focus){const P=PAGES[mpage];$('opts').innerHTML=P?`<button class="hd2" data-p="" aria-label="Back to settings">${ICL}${P.t}</button>`+P.list().map(([v,t],i)=>`<button role="menuitemradio" aria-checked="${P.is(v)}" data-o="${i}"><span class="ck" aria-hidden="true">${P.is(v)?'✓':''}</span>${esc(t)}</button>`).join('')+(P.note?`<p>${esc(P.note())}</p>`:'')
  :Object.entries(PAGES).filter(([,x])=>!x.show||x.show()).map(([k,x])=>`<button role="menuitem" data-p="${k}">${x.t}<span class="v">${esc(x.now())}${ICR}</span></button>`).join('')+Object.entries(SW).filter(([,x])=>!x.show||x.show()).map(([k,x])=>`<button role="menuitemcheckbox" aria-checked="${x.on()}" data-w="${k}">${x.t}<span class="sw"></span></button>`).join('');
@@ -656,14 +656,21 @@ function finish(){if(ended||!pl)return;ended=true;pl.pause();countEp();cur.prog[
 const step=k=>go(cur.eps[cur.eps.indexOf(ep)+k]);
 $('gonext').onclick=$('nxt').onclick=()=>step(1);$('prev').onclick=()=>step(-1);$('stay').onclick=hideNext;
 $('done').onclick=()=>{const p=cur.prog[ep.id];if(p?.done)delete cur.prog[ep.id];else cur.prog[ep.id]={p:ep.e,done:1};store();side();heads()};
-// Background light: the colours of the current part of the video, softly blurred behind the player
-function glow(){const i=cur.eps.indexOf(ep),D=cur.eps.reduce((a,x)=>x.v===ep.v?Math.max(a,x.e):a,0),m=(ep.s+ep.e)/2/D,u=cur.kind==='yt'?yt(ep.v,ep.s===0?'mqdefault':m<.38?'mq1':m<.63?'mq2':'mq3'):okImg(cur.im?.[i])?cur.im[i]:'';paint(u)}
-let glowU=null;const LIGHT=()=>document.documentElement.classList.contains('light');
-// The light is painted once into a tiny picture and stretched, so it costs nothing while the video plays
-function paint(u,force){if(u===glowU&&!force)return;glowU=u;const C=[$('gpage'),$('gfs')],clear=()=>C.forEach(c=>c.getContext('2d').clearRect(0,0,48,30));if(!u||db.noglow)return clear();const im=new Image();im.onerror=clear;im.onload=()=>{if(glowU!==u)return;
- const a=document.createElement('canvas');a.width=8;a.height=5;const x=a.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,8,5);
- for(const c of C){const g=c.getContext('2d'),lt=LIGHT()&&c.id==='gpage';g.globalCompositeOperation='source-over';g.globalAlpha=1;g.imageSmoothingQuality='high';g.drawImage(a,0,0,48,30);g.globalCompositeOperation='saturation';g.globalAlpha=.55;g.fillStyle='#f00';g.fillRect(0,0,48,30);g.globalCompositeOperation='source-over';g.globalAlpha=lt?.62:.6;g.fillStyle=lt?'#fff':'#14070d';g.fillRect(0,0,48,30)}};im.src=u}
-function heads(){const i=cur.eps.indexOf(ep);$('et').textContent=ep.t;$('esx').textContent=`Episode ${i+1} of ${cur.eps.length}${ep.u?'':', '+long(ep.e-ep.s)}`;$('yl').hidden=cur.kind!=='yt';$('yl').href=`https://www.youtube.com/watch?v=${ep.v}&t=${Math.round(ep.s)}s`;$('prev').disabled=!i;$('nxt').disabled=i===cur.eps.length-1;$('done').textContent=cur.prog[ep.id]?.done?'Watched':'Mark watched';glow();scrub(startAt(ep));
+// Background light in the video's own colours.
+// A video file is sampled live. YouTube never lets a page read its picture, so there the light
+// comes from real frames of the same video and blends from one to the next as you watch.
+const LIGHT=()=>document.documentElement.classList.contains('light'),shots=new Map(),GA=document.createElement('canvas'),GB=document.createElement('canvas');GA.width=160;GA.height=100;let glowKey='';
+const shot=u=>{let im=shots.get(u);if(!im){im=new Image();im.onload=()=>glow(true);im.src=u;shots.set(u,im)}return im.complete&&im.naturalWidth?im:null};
+// Shrinking in steps gives true average colours, growing in steps gives soft edges
+function soften(src,w,h,alpha){const x=GA.getContext('2d'),b=GB.getContext('2d');GB.width=160;GB.height=100;b.imageSmoothingQuality='high';b.drawImage(src,0,0,w,h,0,0,160,100);let W=160,H=100;for(const [a,c] of[[80,50],[40,25],[20,12],[10,6],[5,3],[10,6],[20,12],[40,25],[80,50],[160,100]]){b.globalCompositeOperation='copy';b.drawImage(GB,0,0,W,H,0,0,a,c);W=a;H=c}if(alpha===1){x.globalAlpha=1;x.clearRect(0,0,160,100)}x.globalAlpha=alpha;x.drawImage(GB,18,18,124,64,0,0,160,100)}
+function show2(){for(const c of[$('gpage'),$('gfs')]){const g=c.getContext('2d'),lt=LIGHT()&&c.id==='gpage';g.globalAlpha=1;g.drawImage(GA,0,0);g.globalAlpha=lt?.55:.55;g.fillStyle=lt?'#fff':'#0a0306';g.fillRect(0,0,160,100)}}
+function glow(force){if(!cur||!ep||db.noglow)return;const v=$('wp').querySelector('video');
+ if(v?.videoWidth){soften(v,v.videoWidth,v.videoHeight,force?1:.3);return show2()}
+ if(cur.kind!=='yt'){const im=okImg(cur.im?.[cur.eps.indexOf(ep)])&&shot(cur.im[cur.eps.indexOf(ep)]);if(im){soften(im,im.naturalWidth,im.naturalHeight,1);show2()}return}
+ const D=cur.eps.reduce((a,x)=>x.v===ep.v?Math.max(a,x.e):a,0);let t=ep.s;try{const n=pl?.time();if(n>=ep.s&&n<=ep.e)t=n}catch{}
+ const f=Math.min(3,Math.max(1,t/D*4)),lo=Math.min(2,Math.floor(f)),mix=Math.round((f-lo)*50)/50,A=shot(yt(ep.v,'mq'+lo)),B=mix?shot(yt(ep.v,'mq'+(lo+1))):null,key=[ep.v,lo,mix,!!A,!!B,LIGHT()].join();if(key===glowKey&&!force||!A&&!B)return;glowKey=key;
+ if(A)soften(A,A.naturalWidth,A.naturalHeight,1);if(B)soften(B,B.naturalWidth,B.naturalHeight,A?mix:1);show2()}
+function heads(){const i=cur.eps.indexOf(ep);$('et').textContent=ep.t;$('esx').textContent=`Episode ${i+1} of ${cur.eps.length}${ep.u?'':', '+long(ep.e-ep.s)}`;$('yl').hidden=cur.kind!=='yt';$('yl').href=`https://www.youtube.com/watch?v=${ep.v}&t=${Math.round(ep.s)}s`;$('prev').disabled=!i;$('nxt').disabled=i===cur.eps.length-1;$('done').textContent=cur.prog[ep.id]?.done?'Watched':'Mark watched';glow(true);scrub(startAt(ep));
  const L=$('list'),c=L.children[i];if(c)L.scrollTo({left:c.offsetLeft-L.clientWidth/2+c.offsetWidth/2,behavior:'smooth'})}
 function side(){const n=seen(cur),left=cur.eps.reduce((a,e)=>a+(cur.prog[e.id]?.done?0:e.e-e.s),0),L=$('list'),x=L.scrollLeft;$('wpct').textContent=n===cur.eps.length?'All episodes watched':`${n} of ${cur.eps.length} watched${known(cur)?`, ${long(left)} left`:''}`;
  L.innerHTML=cur.eps.map((e,i)=>`<button class="card" data-i="${i}" aria-current="${e===ep}"><span class="pic">${epPic(cur,e,i)}<span class="n">${i+1}</span>${cur.prog[e.id]?.done?'<span class="tag">Watched</span>':e.u?'':`<span class="tag num">${len(e)}</span>`}${e===ep?'':PP}</span><span class="pb"><b style="width:${pct(cur,e)}%"></b></span><h3>${esc(e.t)}</h3></button>`).join('');L.scrollLeft=x;trim()}
@@ -691,7 +698,7 @@ async function boot(){const h=location.hash;if(!h.startsWith('#s='))return home(
   history.replaceState(null,'',location.pathname+location.search);watch(s)}catch{home();fail('That share link is broken or incomplete. Ask for it again.')}}
 addEventListener('hashchange',()=>{if(location.hash.startsWith('#s='))boot()});
 const theme=()=>{const l=LIGHT();$('ti').setAttribute('href',l?'#i-moon':'#i-sun');$('theme').title=l?'Dark mode':'Light mode';$('theme').setAttribute('aria-label',l?'Switch to dark mode':'Switch to light mode');document.querySelector('meta[name=theme-color]').content=l?'#ffffff':'#14070d'};
-$('theme').onclick=()=>{db.theme=LIGHT()?'dark':'light';document.documentElement.classList.toggle('light',db.theme==='light');store();theme();if(glowU)paint(glowU,true)};theme();
+$('theme').onclick=()=>{db.theme=LIGHT()?'dark':'light';document.documentElement.classList.toggle('light',db.theme==='light');store();theme();if(cur)glow(true)};theme();
 chip();new MutationObserver(()=>$('cin').classList.toggle('hasnext',!$('next').hidden)).observe($('next'),{attributes:true,attributeFilter:['hidden']});boot();
 // Keep moving parts still when they are off screen, and get YouTube ready early
 const eye=new IntersectionObserver(l=>l.forEach(x=>x.target.classList.toggle('off',!x.isIntersecting)));for(const i of['bill','how','spot','streak'])eye.observe($(i));
