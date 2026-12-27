@@ -126,10 +126,10 @@ body.home #top{margin-bottom:-66px}
   <form class="paste" id="paste"><input id="link" type="text" inputmode="url" autocomplete="off" aria-label="Video link" placeholder="Paste a YouTube link"><button>Make episodes</button></form>
   <div class="row" style="margin-top:8px"><button class="txt" id="pick" style="margin-left:-10px;text-decoration:underline;text-underline-offset:4px">Or choose a video from this device</button><span class="mut">Free, no sign-up.</span></div>
   <div id="err" role="alert" hidden></div></div>
- <div id="demo"><div class="row"><h3>SQL complete course, Apna College</h3><span class="mut num sp">3:16:14</span></div>
+ <div id="demo"><div class="row" style="flex-wrap:nowrap"><div><p class="mut" id="dby" style="font-weight:600"></p><h3 id="dt1" style="font-size:19px"></h3></div><span class="mut num sp" id="dlen" style="flex:none"></span></div>
   <div class="strip" id="dstrip" aria-hidden="true"></div>
-  <p class="say" id="dsay" aria-live="off"></p><label for="dmin" class="mut">Slide to cut it shorter or longer</label><input type="range" id="dmin" min="5" max="60" step="5" value="60">
-  <div id="dm3"></div><button class="go lab" id="dgo"><svg><use href="#i-play"/></svg>Watch it like this</button></div>
+  <p class="say" id="dsay"></p><p class="mut" id="dfin"></p><label for="dmin" class="mut" id="dlab" style="display:block;margin-top:10px"></label><input type="range" id="dmin">
+  <div id="dm3"></div><div class="row"><button class="go lab" id="dgo"><svg><use href="#i-play"/></svg><span id="dgt"></span></button><div class="dots sp" id="ddots" role="group" aria-label="Choose a channel"></div></div></div>
 </section>
 <div id="mineRows"></div>
 <style>
@@ -190,7 +190,7 @@ body.home #top{margin-bottom:-66px}
 
 <style>
 #watch{padding-bottom:50px;position:relative;isolation:isolate}
-#amb{position:absolute;inset:-66px 0 auto;height:min(92vh,860px);z-index:-1;pointer-events:none}#amb::after{content:"";position:absolute;inset:0;background:linear-gradient(rgb(var(--bgc)/0) 40%,var(--bg))}
+#amb{position:absolute;inset:-66px 0 auto;height:calc(68vh + 480px);z-index:-1;pointer-events:none}html:not(.light) body.watching :is(#top,.ctl,.info){text-shadow:0 1px 5px #0009}html:not(.light) body.watching #wt{color:#ecd3d9}
 .glow{width:100%;height:100%;display:block}#gfs{display:none}#cin.fs #gfs{display:block;position:absolute;inset:0;z-index:-1}#cin.fs{isolation:isolate;overflow:hidden}body.noglow .glow{display:none!important}
 .stage{padding:10px var(--pad) 0;position:relative}#wp{--h:68vh;border-radius:0}
 .ctl{display:flex;align-items:center;gap:6px 18px;margin-top:14px}.main,.xtra{display:flex;align-items:center;gap:6px}
@@ -244,8 +244,8 @@ body.infs #top{display:none}#cin.fs{position:fixed;inset:0;z-index:20;background
 #need{max-width:760px;margin:20px auto}
 </style>
 <section id="watch" hidden>
- <div id="amb" aria-hidden="true"><canvas class="glow" id="gpage" width="160" height="100"></canvas></div>
- <div class="stage"><div id="cin"><canvas class="glow" id="gfs" width="160" height="100" aria-hidden="true"></canvas><div class="pl" id="wp"></div><div id="need" class="panel" hidden></div>
+ <div id="amb" aria-hidden="true"><canvas class="glow" id="gpage" width="64" height="44"></canvas></div>
+ <div class="stage"><div id="cin"><canvas class="glow" id="gfs" width="64" height="44" aria-hidden="true"></canvas><div class="pl" id="wp"></div><div id="need" class="panel" hidden></div>
   <div id="next" hidden role="status"><span class="pic" id="nxp"></span><div><p class="mut" id="nxk"></p><h2 id="nx"></h2></div><div class="row act"><svg id="ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24"/><circle class="v" cx="28" cy="28" r="24"/></svg><button class="go lab" id="gonext"><svg><use href="#i-play"/></svg>Play now</button><button class="txt" id="stay">Stay here</button></div></div>
   <div class="ctl"><div class="scrub"><span id="ct" class="num">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in this episode"><span id="cd" class="num">0:00</span></div>
    <div class="main"><button class="ic" id="prev" aria-label="Previous episode" title="Previous episode"><svg><use href="#i-prev"/></svg></button><button class="ic t10" id="b10" aria-label="Back 10 seconds" title="Back 10 seconds">-10</button><button class="ic" id="pp" aria-label="Play or pause" title="Play or pause (space)"><svg><use id="ppi" href="#i-play"/></svg></button><button class="ic t10" id="f10" aria-label="Forward 10 seconds" title="Forward 10 seconds">+10</button><button class="ic" id="nxt" aria-label="Next episode" title="Next episode (N)"><svg><use href="#i-next"/></svg></button></div>
@@ -256,6 +256,7 @@ body.infs #top{display:none}#cin.fs{position:fixed;inset:0;z-index:20;background
  <div class="dim">
   <div class="info"><p class="mut" id="wt"></p><h1 id="et"></h1><p class="mut" id="es" style="margin-top:8px"><span id="esx"></span> <a id="yl" target="_blank" rel="noopener">Original video</a></p></div>
   <div class="acts"><button id="done">Mark watched</button><button id="share">Share</button><button id="edit">Edit</button></div>
+  <div class="plan" id="wplan" aria-label="Finish date"></div>
  </div></div>
  <div class="dim">
   <div class="tabs" role="tablist"><button role="tab" id="t-ep" aria-selected="true" aria-controls="eptab">Episodes</button><button role="tab" id="t-no" aria-selected="false" aria-controls="notab">Notes</button></div>
@@ -272,6 +273,11 @@ body.infs #top{display:none}#cin.fs{position:fixed;inset:0;z-index:20;background
 @media(max-width:560px){.del button{grid-template-columns:24px 104px 1fr;gap:10px}.del .len{display:none}.ban{aspect-ratio:4/3}}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:6px;z-index:9;max-width:92vw;font-weight:500}
 footer{padding:28px var(--pad) 26px;font-size:15px;margin-top:30px;border-top:1px solid var(--line);text-align:center}footer .love{font-size:14px;margin-top:12px}.love span{display:inline-block;animation:beat 1.2s infinite;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:.85em}@keyframes beat{0%,40%,100%{transform:scale(1)}20%{transform:scale(1.25)}}footer p{max-width:70ch;margin-inline:auto}
+
+.plan{background:rgb(var(--bgc)/.72);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-top:18px;max-width:760px}#dt .plan{background:var(--up)}
+.plan .say2{font:800 27px/1.12 var(--disp)}.plan .st2{margin-top:6px;font-size:15px}.plan .st2 b{font-weight:600}.plan .st2.ok b{color:var(--sky)}.plan .st2.late b{color:var(--fire)}
+.plan .in2{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:6px 24px;margin-top:14px;align-items:end}.plan label{font-size:15px;color:var(--mut)}.plan input[type=range]{width:100%;height:44px}.plan button{margin-top:12px}
+@media(max-width:560px){.plan .in2{grid-template-columns:minmax(0,1fr)}.plan .say2{font-size:24px}}
 </style>
 <dialog id="dt" aria-labelledby="dtt"></dialog>
 <footer class="mut"><p>All courses belong to their creators. YouTube videos play in YouTube's own player, so creators keep their views. Your progress and notes stay in this browser.</p><p class="love">Made with love <span role="img" aria-label="heart">❤️</span> by Sk</p></footer>
@@ -424,6 +430,26 @@ function streakUI(){chip();const n=streak(),t=got(db.days[dkey()]),G=need0(),ok=
 $('goal').onchange=e=>{const v=e.target.value;db.goal=v[0]==='e'?v:+v;const x=db.days[dkey()];if(x)if(got(x)>=need0())x.m=1;else delete x.m;store();streakUI()};
 $('fire').onclick=()=>{if($('v-home').hidden||$('streak').hidden)home();$('streak').scrollIntoView({block:'start'})};
 
+/* ---- finish date: so much a day, done by this day ---- */
+const nice=k=>{const [y,m,d]=k.split('-').map(Number),x=new Date(y,m-1,d,12);return x.toLocaleDateString('en-IN',{day:'numeric',month:'long',...(daysTo(k)>300||daysTo(k)<-60?{year:'numeric'}:{})})};
+const daysTo=k=>{const [y,m,d]=k.split('-').map(Number),n=new Date();return Math.round((Date.UTC(y,m-1,d)-Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)};
+// Lectures whose length is not known yet are planned by number, everything else by minutes
+const unit=(s,n)=>known(s)?n<60?`${n} minutes`:n%60?`${n/60|0} h ${n%60} min`:n===60?'1 hour':`${n/60} hours`:`${n} lecture${n===1?'':'s'}`;
+const todo=s=>s.eps.reduce((a,e)=>{const p=s.prog[e.id];return p?.done?a:a+(known(s)?(e.e-Math.min(e.e,Math.max(e.s,p?.p||e.s)))/60:1)},0)/(known(s)?db.rate||1:1);
+const didToday=(s,m)=>known(s)?secOn(0)/60>=m:epOn(0)>=m;
+const endKey=(s,m)=>dkey(-Math.max(0,Math.ceil(todo(s)/m-.001)-1+(didToday(s,m)?1:0)));
+function plan(s){const left=todo(s),kn=known(s);if(left<=0)return{done:true,say:'You finished this series.'};let P=s.plan;if(P&&!!P.kn!==kn)P=null;const m=P?.m||(kn?30:1),end=endKey(s,m);
+ if(!P)return{m,end,say:`Watch ${unit(s,m)} a day and finish by ${nice(end)}.`,st:'Move the slider, or pick the date you want.'};
+ const by=P.by,gap=daysTo(by)-daysTo(end);if(gap>=0)return{m,end:by,ok:true,say:`Watch ${unit(s,m)} a day and finish by ${nice(by)}.`,st:didToday(s,m)?'<b>Today is done.</b> See you tomorrow.':gap?`<b>${gap} day${gap===1?'':'s'} ahead.</b> Keep going.`:'<b>On time.</b> Keep going.'};
+ const d=daysTo(by);if(d<0)return{m,end:by,late:end,say:`The date was ${nice(by)}.`,st:`<b>Not finished yet.</b> At ${unit(s,m)} a day you finish by ${nice(end)}.`};
+ const need=Math.ceil(left/(d+(didToday(s,m)&&d?0:1))-.001);return{m,end:by,late:end,say:`Watch ${unit(s,need)} a day to still finish by ${nice(by)}.`,st:`<b>${-gap} day${gap===-1?'':'s'} behind.</b> At ${unit(s,m)} a day you finish by ${nice(end)}.`}}
+function planBox(el,s){const x=plan(s);el.hidden=!!x.done&&!s.plan;if(x.done){el.innerHTML=`<p class="say2">${x.say}</p>`;return}const kn=known(s),i=el.id;
+ el.innerHTML=`<p class="say2" aria-live="polite">${x.say}</p><p class="mut st2 ${x.late?'late':x.ok?'ok':''}">${x.st}</p><div class="in2"><div><label for="${i}m">${kn?'Minutes':'Lectures'} a day</label><input type="range" id="${i}m" min="${kn?10:1}" max="${kn?240:10}" step="${kn?5:1}" value="${x.m}"></div><div><label for="${i}d">Finish by</label><input type="date" id="${i}d" min="${dkey()}" value="${x.end}"></div></div>${x.late?`<button data-k="move">Move the date to ${nice(x.late)}</button>`:''}`;
+ const R=$(i+'m'),T=$(i+'d'),put=(m,by)=>{s.plan={m,by,kn};keep(s);store();const y=plan(s),q=el.querySelector('.st2');el.querySelector('.say2').textContent=y.say;q.innerHTML=y.st;q.className='mut st2 '+(y.late?'late':y.ok?'ok':'');el.querySelector('[data-k]')?.remove()};
+ R.oninput=()=>{const m=+R.value,by=endKey(s,m);T.value=by;put(m,by)};
+ T.onchange=()=>{if(!/^\d{4}-\d\d-\d\d$/.test(T.value)||daysTo(T.value)<0)return toast('Pick today or a later date.');const d=daysTo(T.value),m=Math.max(1,Math.ceil(todo(s)/(d+1)-.001));if(kn&&m>720)return toast(`That needs ${unit(s,m)} a day. Pick a later date.`);R.value=m;put(m,T.value)};
+ const M=el.querySelector('[data-k]');if(M)M.onclick=e=>{e.stopPropagation();s.plan={m:x.m,by:x.late,kn};store();planBox(el,s)}}
+
 /* ---- views ---- */
 let pl=null,cur=null,ep=null,tick=0,run=0,slideT=0;
 function show(v){run++;if(v!=='watch'&&fsOn())cinema(false);if(v!=='watch')ep=null;clearInterval(tick);clearInterval(cdt);clearInterval(slideT);stopDemo();$('next').hidden=true;pl?.kill();pl=null;if($('dt').open)$('dt').close();for(const i of['v-home','setup','watch'])$(i).hidden=i!==v;document.body.className={'v-home':'home',watch:'watching'}[v]||'';autoFs=false;document.body.classList.toggle('noglow',!!db.noglow);scrollTo({top:0,behavior:'instant'});bar();return run}
@@ -432,7 +458,7 @@ const pct=(s,e)=>{const p=s.prog[e.id];return!p?0:p.done?100:Math.min(100,Math.m
 const seen=s=>s.eps.filter(e=>s.prog[e.id]?.done).length,total=s=>s.eps.reduce((a,e)=>a+pct(s,e),0)/s.eps.length;
 const at=s=>s.eps.find(e=>e.id===s.last&&!s.prog[e.id]?.done)||s.eps.find(e=>!s.prog[e.id]?.done)||s.eps[0];
 const PP='<span class="pp"><svg><use href="#i-play"/></svg></span>';
-function card(s){const n=s.eps.length,k=total(s),e=at(s);return`<button class="card" data-id="${esc(s.id)}" ${s.kind==='yt'?`data-f="${esc(e.v)}"`:''}><span class="pic">${epPic(s,k?e:s.eps[0],k?s.eps.indexOf(e):0)}<span class="tag">${n} episode${n>1?'s':''}</span>${PP}</span>${k?`<span class="pb"><b style="width:${k}%"></b></span>`:''}<h3>${esc(s.title)}</h3><span class="mut">${s.isPick?esc(s.isPick):k>=100?'Finished':k?`Episode ${s.eps.indexOf(e)+1}, ${seen(s)} of ${n} watched`:dur(s)}</span></button>`}
+function card(s){const n=s.eps.length,k=total(s),e=at(s);return`<button class="card" data-id="${esc(s.id)}" ${s.kind==='yt'?`data-f="${esc(e.v)}"`:''}><span class="pic">${epPic(s,k?e:s.eps[0],k?s.eps.indexOf(e):0)}<span class="tag">${n} episode${n>1?'s':''}</span>${PP}</span>${k?`<span class="pb"><b style="width:${k}%"></b></span>`:''}<h3>${esc(s.title)}</h3><span class="mut">${s.isPick?esc(s.isPick):k>=100?'Finished':k?s.plan&&!!s.plan.kn===known(s)?`Episode ${s.eps.indexOf(e)+1}, finish by ${nice(s.plan.by)}`:`Episode ${s.eps.indexOf(e)+1}, ${seen(s)} of ${n} watched`:dur(s)}</span></button>`}
 const pcard=p=>p.l&&!fromPick(p)?`<button class="card" data-p="${p.id}" data-f="${p.v}"><span class="pic">${art(1)}<img alt="" loading="lazy" decoding="async" src="${yt(p.v,'mqdefault')}"><span class="tag">${p.n} episodes</span>${PP}</span><h3>${esc(p.t)}</h3><span class="mut">${esc(p.by)}</span></button>`:card(fromPick(p));
 const shelf=(t,h,id='')=>`<section class="shelf"${id?` id="${id}"`:''}><h2>${esc(t)}</h2><button class="ic arr" data-k="-1" aria-label="Scroll left"><svg><use href="#i-l"/></svg></button><div class="rail">${h.join('')}</div><button class="ic arr" data-k="1" aria-label="Scroll right"><svg><use href="#i-r"/></svg></button></section>`;
 function home(){if(location.hash)history.replaceState(null,'',location.pathname+location.search);cur=null;show('v-home');fail('');$('q').value='';rows();streakUI();billboard();playDemo()}
@@ -447,14 +473,21 @@ function rows(){const q=$('q').value.trim().toLowerCase(),l=[...db.series].sort(
 $('chips').onclick=e=>{const b=e.target.closest('button');if(b){chan=b.dataset.c;rows();$('chips').querySelector('[aria-pressed=true]').focus()}};
 // Moving wall of covers behind the headline
 $('wallbg').innerHTML=[0,1,2,3,4].map(r=>{const a=picks.map((_,i)=>picks[(i*7+r*5)%picks.length].v).slice(0,9).map(v=>`<img alt="" src="${yt(v,'mqdefault')}">`).join('');return`<div>${a+a}</div>`}).join('');
-// Try-it demo: a real course, cut live by the slider
-const DEMO=picks.find(p=>p.v==='hlGoQC332VM');let demoT=0;
-function demo(){const m=+$('dmin').value,e=cutEps(DEMO.v,DEMO.d,m);$('dstrip').className='strip on';$('dstrip').innerHTML=e.map((x,i)=>`<i style="background-image:linear-gradient(#14070d66,#14070d66),url(${yt(DEMO.v,i?'mq'+(i%3+1):'mqdefault')});animation-delay:${i*12}ms">${e.length<21?i+1:''}</i>`).join('');$('dsay').textContent=`${e.length} episodes of about ${m} minutes`;
- $('dm3').innerHTML=e.slice(0,3).map((x,i)=>`<div class="card"><span class="pic">${epPic({kind:'yt',eps:e},x,i)}<span class="n">${i+1}</span></span><h3>Episode ${i+1}</h3></div>`).join('')}
+// Front card: a real course from one channel, then the next channel. Each visit starts with a different one
+const FRONT=[['Apna College','hlGoQC332VM'],['CampusX','ZftI2fEz0Fw'],['CodeWithHarry','UrsmFxEIp5k'],['Shradha Khapra','ajdRvxDWH4w'],['freeCodeCamp','rfscVS0vtbw'],['3Blue1Brown','WUvTyaaNkzM']].map(([c,v])=>picks.find(p=>p.v===v&&p.by===c)).filter(Boolean);
+let demoT=0,fi=((db.front|0)%FRONT.length+FRONT.length)%FRONT.length,held=false;db.front=(fi+1)%FRONT.length;store();
 const stopDemo=()=>{clearInterval(demoT);demoT=0};
-function playDemo(){stopDemo();const S=[60,45,30,20,15,10];let i=0;$('dmin').value=matchMedia('(prefers-reduced-motion:reduce)').matches?10:60;demo();if(+$('dmin').value===10)return;demoT=setInterval(()=>{if(++i>=S.length)return stopDemo();$('dmin').value=S[i];demo()},1300)}
-$('dmin').oninput=()=>{stopDemo();demo()};
-$('dgo').onclick=()=>{const old=db.series.find(s=>s.id===DEMO.id);if(old&&total(old))return detail(old);const s=old||base(DEMO);s.eps=cutEps(DEMO.v,DEMO.d,+$('dmin').value);s.last=undefined;watch(keep(s),true)};
+function demo(pop){const p=FRONT[fi],n=+$('dmin').value,e=p.l?null:cutEps(p.v,p.d,n),N=p.l?p.n:e.length,K=Math.min(N,40);
+ if(pop!==false||!p.l){$('dstrip').className='strip on';$('dstrip').innerHTML=Array.from({length:K},(_,i)=>`<i style="background-image:linear-gradient(#14070d66,#14070d66),url(${yt(p.v,i?'mq'+(i%3+1):'mqdefault')});animation-delay:${i*12}ms">${K<21?i+1:''}</i>`).join('')}
+ const days=p.l?Math.ceil(p.n/n):Math.ceil(p.d/1800);$('dsay').textContent=p.l?`${N} episodes, ${n} a day`:`${N} episodes of about ${n} minutes`;$('dfin').textContent=p.l?`Finish by ${nice(dkey(1-days))}.`:`Watch 30 minutes a day and finish by ${nice(dkey(1-days))}.`}
+function front(i){fi=(i+FRONT.length)%FRONT.length;const p=FRONT[fi],D=$('dmin');$('dby').textContent=p.by;$('dt1').textContent=p.t;$('dlen').textContent=p.l?`${p.n} videos`:fmt(p.d);$('dlab').textContent=p.l?'Slide to watch more or less each day':'Slide to cut it shorter or longer';$('dgt').textContent=p.l?'See the episodes':'Watch it like this';
+ D.min=p.l?1:5;D.max=p.l?6:60;D.step=p.l?1:5;D.value=p.l?1:quiet()?10:60;demo();
+ const E=p.l?[1,2,3].map(k=>`<img alt="" src="${yt(p.v,'mq'+k)}">`):cutEps(p.v,p.d,10).slice(0,3).map((x,k)=>epPic({kind:'yt',eps:[{v:p.v,s:0,e:p.d},x]},x,k));$('dm3').innerHTML=E.map((h,k)=>`<div class="card"><span class="pic">${h}<span class="n">${k+1}</span></span><h3>Episode ${k+1}</h3></div>`).join('');
+ $('ddots').innerHTML=FRONT.map((q,k)=>`<button data-j="${k}" aria-label="${esc(q.by)}" title="${esc(q.by)}" aria-current="${k===fi}"><i></i></button>`).join('')}
+const quiet=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function playDemo(){stopDemo();held=false;front(fi);if(quiet())return;let k=0;demoT=setInterval(()=>{if(held||document.hidden||$('demo').matches(':hover,:focus-within')||$('bill').classList.contains('off')||$('dt').open)return;const p=FRONT[fi],S=p.l?[1,2,3]:[60,30,15,10];if(++k<S.length){$('dmin').value=S[k];demo(false)}else if(k>S.length+1){k=0;front(fi+1)}},1300)}
+$('dmin').oninput=()=>{held=true;demo(false)};$('ddots').onclick=e=>{const b=e.target.closest('[data-j]');if(b){held=true;front(+b.dataset.j)}};
+$('dgo').onclick=()=>{const p=FRONT[fi],old=db.series.find(s=>s.id===p.id);if(p.l){const s=fromPick(p);return s?detail(s):openList(p)}if(old&&total(old))return detail(old);const s=old||base(p);s.eps=cutEps(p.v,p.d,+$('dmin').value);s.last=undefined;watch(keep(s),true)};
 $('q').oninput=()=>{if($('v-home').hidden){const v=$('q').value;home();$('q').value=v;$('q').focus()}rows();bar()};
 $('home').onclick=$('nav-home').onclick=home;
 $('nav-mine').onclick=()=>{home();const m=$('mine');if(m)m.scrollIntoView({block:'center'});else toast('You have no series yet. Paste a link or pick a course.')};
@@ -473,8 +506,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('.arr');if(b){con
 let flip=0;document.addEventListener('pointerover',e=>{const c=e.target.closest?.('.card[data-f]');if(!c||c.dataset.on||e.pointerType==='touch')return;const im=c.querySelector('img');if(!im)return;c.dataset.on=1;const o=im.src,v=c.dataset.f;let i=0;clearInterval(flip);const t=flip=setInterval(()=>{im.src=yt(v,'mq'+(i++%3+1))},750);c.addEventListener('pointerleave',()=>{clearInterval(t);im.src=o;delete c.dataset.on},{once:true})});
 // Series page
 function detail(s){const k=total(s),mine=db.series.includes(s),e0=at(s),D=$('dt');D.dataset.s=s.id;
- D.innerHTML=`<button class="ic cl" data-a="x" aria-label="Close">×</button><div class="ban">${big(s)}<h2 id="dtt">${esc(s.title)}</h2></div><div style="padding:4px 24px 24px"><p class="mut">${s.isPick?esc(s.isPick)+', ':''}${s.eps.length} episodes${known(s)?', '+dur(s):''}${k?`, ${seen(s)} watched`:''}</p><div class="row" style="margin-top:14px"><button class="go lab" data-a="play"><svg><use href="#i-play"/></svg>${k?`Resume episode ${s.eps.indexOf(e0)+1}`:'Play episode 1'}</button><button data-a="edit">${s.multi?'Split long videos':'Change the split'}</button>${mine?'<button class="txt" data-a="del">Delete</button>':''}</div>
- <ol class="del">${s.eps.map((e,i)=>`<li><button data-e="${i}"><span class="k">${i+1}</span><span class="pic">${epPic(s,e,i)}</span><span><span class="tt">${esc(e.t)}</span>${pct(s,e)?`<span class="pb"><b style="width:${pct(s,e)}%"></b></span>`:''}</span><span class="mut num len">${len(e)}</span></button></li>`).join('')}</ol></div>`;
+ D.innerHTML=`<button class="ic cl" data-a="x" aria-label="Close">×</button><div class="ban">${big(s)}<h2 id="dtt">${esc(s.title)}</h2></div><div style="padding:4px 24px 24px"><p class="mut">${s.isPick?esc(s.isPick)+', ':''}${s.eps.length} episodes${known(s)?', '+dur(s):''}${k?`, ${seen(s)} watched`:''}</p><div class="row" style="margin-top:14px"><button class="go lab" data-a="play"><svg><use href="#i-play"/></svg>${k?`Resume episode ${s.eps.indexOf(e0)+1}`:'Play episode 1'}</button><button data-a="edit">${s.multi?'Split long videos':'Change the split'}</button>${mine?'<button class="txt" data-a="del">Delete</button>':''}</div><div class="plan" id="dplan" aria-label="Finish date"></div>
+ <ol class="del">${s.eps.map((e,i)=>`<li><button data-e="${i}"><span class="k">${i+1}</span><span class="pic">${epPic(s,e,i)}</span><span><span class="tt">${esc(e.t)}</span>${pct(s,e)?`<span class="pb"><b style="width:${pct(s,e)}%"></b></span>`:''}</span><span class="mut num len">${len(e)}</span></button></li>`).join('')}</ol></div>`;planBox($('dplan'),s);
  D.onclick=ev=>{if(ev.target===D)return D.close();const b=ev.target.closest('button');if(!b)return;if(b.dataset.e){keep(s);s.last=s.eps[b.dataset.e].id;return watch(s,true,true)}
   const a=b.dataset.a;if(a==='x')D.close();else if(a==='play')watch(keep(s),true);else if(a==='edit'){{const p=picks.find(x=>x.id===s.id);if(s.multi&&p&&!known(s))setup({kind:'yt',vid:null,list:p.l,ratio:'',name:p.t});else if(mine)edit(s);else setup({kind:'yt',vid:s.eps[0].v,list:null,ratio:'',name:s.title})}}
   else if(a==='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Really delete?';return}db.series=db.series.filter(x=>x!==s);hdl(s.id,null);store();D.close();home()}};
@@ -656,23 +689,37 @@ function finish(){if(ended||!pl)return;ended=true;pl.pause();countEp();cur.prog[
 const step=k=>go(cur.eps[cur.eps.indexOf(ep)+k]);
 $('gonext').onclick=$('nxt').onclick=()=>step(1);$('prev').onclick=()=>step(-1);$('stay').onclick=hideNext;
 $('done').onclick=()=>{const p=cur.prog[ep.id];if(p?.done)delete cur.prog[ep.id];else cur.prog[ep.id]={p:ep.e,done:1};store();side();heads()};
-// Background light in the video's own colours.
-// A video file is sampled live. YouTube never lets a page read its picture, so there the light
-// comes from real frames of the same video and blends from one to the next as you watch.
-const LIGHT=()=>document.documentElement.classList.contains('light'),shots=new Map(),GA=document.createElement('canvas'),GB=document.createElement('canvas');GA.width=160;GA.height=100;let glowKey='';
-const shot=u=>{let im=shots.get(u);if(!im){im=new Image();im.onload=()=>glow(true);im.src=u;shots.set(u,im)}return im.complete&&im.naturalWidth?im:null};
-// Shrinking in steps gives true average colours, growing in steps gives soft edges
-function soften(src,w,h,alpha){const x=GA.getContext('2d'),b=GB.getContext('2d');GB.width=160;GB.height=100;b.imageSmoothingQuality='high';b.drawImage(src,0,0,w,h,0,0,160,100);let W=160,H=100;for(const [a,c] of[[80,50],[40,25],[20,12],[10,6],[5,3],[10,6],[20,12],[40,25],[80,50],[160,100]]){b.globalCompositeOperation='copy';b.drawImage(GB,0,0,W,H,0,0,a,c);W=a;H=c}if(alpha===1){x.globalAlpha=1;x.clearRect(0,0,160,100)}x.globalAlpha=alpha;x.drawImage(GB,18,18,124,64,0,0,160,100)}
-function show2(){for(const c of[$('gpage'),$('gfs')]){const g=c.getContext('2d'),lt=LIGHT()&&c.id==='gpage';g.globalAlpha=1;g.drawImage(GA,0,0);g.globalAlpha=lt?.55:.55;g.fillStyle=lt?'#fff':'#0a0306';g.fillRect(0,0,160,100)}}
-function glow(force){if(!cur||!ep||db.noglow)return;const v=$('wp').querySelector('video');
- if(v?.videoWidth){soften(v,v.videoWidth,v.videoHeight,force?1:.3);return show2()}
- if(cur.kind!=='yt'){const im=okImg(cur.im?.[cur.eps.indexOf(ep)])&&shot(cur.im[cur.eps.indexOf(ep)]);if(im){soften(im,im.naturalWidth,im.naturalHeight,1);show2()}return}
+// Background light, in the video's own colours.
+// The picture is read as 16 x 9 colours. Every spot around the player is lit by the colours nearest to it, and the light fades with distance.
+// A video file is read live. YouTube never lets a page read its picture, so there the light comes from real frames of the same video.
+const LIGHT=()=>document.documentElement.classList.contains('light'),shots=new Map(),SK=document.createElement('canvas');SK.width=64;SK.height=36;const SX=SK.getContext('2d',{willReadFrequently:true});let lit=null,aimC=null,litT=0,lmap=null,glowFor='';
+function cells(src){try{SX.imageSmoothingQuality='high';SX.drawImage(src,0,0,64,36);const d=SX.getImageData(0,0,64,36).data,o=new Float32Array(432);for(let q=0;q<144;q++){let R=0,G=0,B=0;const x0=q%16*4,y0=(q>>4)*4;for(let y=0;y<4;y++)for(let x=0;x<4;x++){const k=((y0+y)*64+x0+x)*4;R+=d[k];G+=d[k+1];B+=d[k+2]}o[q*3]=R/16;o[q*3+1]=G/16;o[q*3+2]=B/16}return o}catch{return null}}
+const rich=o=>{let n=0;for(let q=0;q<432;q+=3)n+=Math.max(o[q],o[q+1],o[q+2])-Math.min(o[q],o[q+1],o[q+2]);return n};
+const shot=u=>{let x=shots.get(u);if(!x){x={o:null};shots.set(u,x);const im=new Image();if(!u.startsWith('data:'))im.crossOrigin='anonymous';im.onload=()=>{x.o=cells(im);glow(true)};im.src=u.startsWith('data:')?u:u+'?g=1'}return x.o};
+// How strongly each of the 144 colours reaches each spot. Worked out again only when the layout changes
+const GW=64,GH=44;function reach2(c){const a=c.getBoundingClientRect(),b=$('wp').getBoundingClientRect(),P=[b.left-a.left,b.top-a.top,b.width,b.height],key=[c.id,a.width,a.height,...P].map(x=>Math.round(+x)||x).join();if(lmap?.key===key)return lmap;if(!a.width||!b.width)return null;
+ const w=new Float32Array(GW*GH*144),al=new Float32Array(GW*GH),far=Math.max(220,P[3]*.62);for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const n=j*GW+i,X=(i+.5)*a.width/GW,Y=(j+.5)*a.height/GH,cx=Math.min(P[0]+P[2],Math.max(P[0],X)),cy=Math.min(P[1]+P[3],Math.max(P[1],Y)),d=Math.hypot(X-cx,Y-cy),z=P[2]*.064+d*.42,k=1/(2*z*z);let t=0;
+  for(let q=0;q<144;q++){const dx=P[0]+(q%16+.5)*P[2]/16-cx,dy=P[1]+((q>>4)+.5)*P[3]/9-cy,e=Math.exp(-(dx*dx+dy*dy)*k);w[n*144+q]=e;t+=e}for(let q=0;q<144;q++)w[n*144+q]/=t;
+  const end=c.id==='gfs'?1:Math.min(1,(a.height-Y)/(a.height*.22));al[n]=(c.id==='gfs'?140:240)*Math.exp(-Math.pow(d/far,1.4))*end*end*(3-2*end)}
+ return lmap={key,w,al}}
+function shine(){const c=fsOn()?$('gfs'):$('gpage'),M=reach2(c);if(!M||!lit)return;const g=c.getContext('2d'),I=g.createImageData(GW,GH),D=I.data,lt=LIGHT()&&c.id==='gpage';
+ for(let n=0;n<GW*GH;n++){let R=0,G=0,B=0;const o=n*144;if(M.al[n]<1)continue;for(let q=0;q<144;q++){const e=M.w[o+q];if(e<.0008)continue;R+=lit[q*3]*e;G+=lit[q*3+1]*e;B+=lit[q*3+2]*e}
+  const L=R*.3+G*.59+B*.11,m=(L>92?92/L:1),f=v=>{v=Math.max(0,(L+(v-L)*1.25)*(lt?1:m));return lt?255-(255-Math.min(255,v))*.5:v},p=n*4;D[p]=f(R);D[p+1]=f(G);D[p+2]=f(B);D[p+3]=M.al[n]}g.putImageData(I,0,0)}
+// Colours drift to the new ones instead of jumping
+function drift(n){clearTimeout(litT);if(!aimC)return;if(!lit)lit=aimC.slice();else{let far=0;for(let q=0;q<432;q++){const x=aimC[q]-lit[q];lit[q]+=x*.3;far=Math.max(far,Math.abs(x))}if(far>2&&n>0)litT=setTimeout(()=>drift(n-1),70)}shine()}
+function glow(force){if(!cur||!ep||db.noglow||$('watch').hidden)return;if(glowFor!==cur.id){glowFor=cur.id;lit=aimC=null;for(const c of[$('gpage'),$('gfs')])c.getContext('2d').clearRect(0,0,GW,GH)}
+ const v=$('wp').querySelector('video');if(v?.videoWidth){const o=cells(v);if(o){aimC=o;drift(3)}return}
+ if(cur.kind!=='yt'){const u=cur.im?.[cur.eps.indexOf(ep)],o=okImg(u)&&shot(u);if(o){aimC=o;drift(16)}return}
  const D=cur.eps.reduce((a,x)=>x.v===ep.v?Math.max(a,x.e):a,0);let t=ep.s;try{const n=pl?.time();if(n>=ep.s&&n<=ep.e)t=n}catch{}
- const f=Math.min(3,Math.max(1,t/D*4)),lo=Math.min(2,Math.floor(f)),mix=Math.round((f-lo)*50)/50,A=shot(yt(ep.v,'mq'+lo)),B=mix?shot(yt(ep.v,'mq'+(lo+1))):null,key=[ep.v,lo,mix,!!A,!!B,LIGHT()].join();if(key===glowKey&&!force||!A&&!B)return;glowKey=key;
- if(A)soften(A,A.naturalWidth,A.naturalHeight,1);if(B)soften(B,B.naturalWidth,B.naturalHeight,A?mix:1);show2()}
+ const F=[1,2,3].map(k=>shot(yt(ep.v,'mq'+k)));let o;
+ // Long lectures usually open with the teacher on camera, so the opening minutes use the most colourful frame
+ if(t<180&&D>1200)o=F.filter(Boolean).sort((a,b)=>rich(b)-rich(a))[0];else{const f=Math.min(3,Math.max(1,t/D*4)),lo=Math.min(2,Math.floor(f)),mix=f-lo,A=F[lo-1],B=F[lo];o=A&&B?A.map((x,q)=>x+(B[q]-x)*mix):A||B}
+ if(!o)return;if(!force&&aimC&&!o.some((x,q)=>Math.abs(x-aimC[q])>1.5)&&lmap)return;aimC=o;drift(20)}
+new ResizeObserver(()=>{if(cur&&lit&&!$('watch').hidden)shine()}).observe($('wp'));addEventListener('resize',()=>cur&&lit&&!$('watch').hidden&&shine());
+
 function heads(){const i=cur.eps.indexOf(ep);$('et').textContent=ep.t;$('esx').textContent=`Episode ${i+1} of ${cur.eps.length}${ep.u?'':', '+long(ep.e-ep.s)}`;$('yl').hidden=cur.kind!=='yt';$('yl').href=`https://www.youtube.com/watch?v=${ep.v}&t=${Math.round(ep.s)}s`;$('prev').disabled=!i;$('nxt').disabled=i===cur.eps.length-1;$('done').textContent=cur.prog[ep.id]?.done?'Watched':'Mark watched';glow(true);scrub(startAt(ep));
  const L=$('list'),c=L.children[i];if(c)L.scrollTo({left:c.offsetLeft-L.clientWidth/2+c.offsetWidth/2,behavior:'smooth'})}
-function side(){const n=seen(cur),left=cur.eps.reduce((a,e)=>a+(cur.prog[e.id]?.done?0:e.e-e.s),0),L=$('list'),x=L.scrollLeft;$('wpct').textContent=n===cur.eps.length?'All episodes watched':`${n} of ${cur.eps.length} watched${known(cur)?`, ${long(left)} left`:''}`;
+function side(){if(!$('wplan').contains(document.activeElement))planBox($('wplan'),cur);const n=seen(cur),left=cur.eps.reduce((a,e)=>a+(cur.prog[e.id]?.done?0:e.e-e.s),0),L=$('list'),x=L.scrollLeft;$('wpct').textContent=n===cur.eps.length?'All episodes watched':`${n} of ${cur.eps.length} watched${known(cur)?`, ${long(left)} left`:''}`;
  L.innerHTML=cur.eps.map((e,i)=>`<button class="card" data-i="${i}" aria-current="${e===ep}"><span class="pic">${epPic(cur,e,i)}<span class="n">${i+1}</span>${cur.prog[e.id]?.done?'<span class="tag">Watched</span>':e.u?'':`<span class="tag num">${len(e)}</span>`}${e===ep?'':PP}</span><span class="pb"><b style="width:${pct(cur,e)}%"></b></span><h3>${esc(e.t)}</h3></button>`).join('');L.scrollLeft=x;trim()}
 // On a phone, long lists open around the current episode
 let allEps=false;const small=matchMedia('(max-width:700px)');
@@ -698,7 +745,7 @@ async function boot(){const h=location.hash;if(!h.startsWith('#s='))return home(
   history.replaceState(null,'',location.pathname+location.search);watch(s)}catch{home();fail('That share link is broken or incomplete. Ask for it again.')}}
 addEventListener('hashchange',()=>{if(location.hash.startsWith('#s='))boot()});
 const theme=()=>{const l=LIGHT();$('ti').setAttribute('href',l?'#i-moon':'#i-sun');$('theme').title=l?'Dark mode':'Light mode';$('theme').setAttribute('aria-label',l?'Switch to dark mode':'Switch to light mode');document.querySelector('meta[name=theme-color]').content=l?'#ffffff':'#14070d'};
-$('theme').onclick=()=>{db.theme=LIGHT()?'dark':'light';document.documentElement.classList.toggle('light',db.theme==='light');store();theme();if(cur)glow(true)};theme();
+$('theme').onclick=()=>{db.theme=LIGHT()?'dark':'light';document.documentElement.classList.toggle('light',db.theme==='light');store();theme();if(cur&&lit)shine()};theme();
 chip();new MutationObserver(()=>$('cin').classList.toggle('hasnext',!$('next').hidden)).observe($('next'),{attributes:true,attributeFilter:['hidden']});boot();
 // Keep moving parts still when they are off screen, and get YouTube ready early
 const eye=new IntersectionObserver(l=>l.forEach(x=>x.target.classList.toggle('off',!x.isIntersecting)));for(const i of['bill','how','spot','streak'])eye.observe($(i));
